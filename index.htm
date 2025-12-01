@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>啦啦在上班 | v9.5 百变猫咪版</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* --- 莫兰迪高级配色 --- */
+            --bg-body: #FDFCF8;
+            --bg-sidebar: #FBFCFD;
+            --white: #FFFFFF;
+            
+            --primary: #8CA6C6;
+            --primary-light: #E8F1F8;
+            --accent: #EAB996;
+            --accent-soft: #FFF5EE;
+            --success: #9EBC9F;
+            --danger: #FFB7B2;
+            
+            --text-main: #4A5568;
+            --text-sub: #A0AEC0;
+            
+            --radius: 16px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.03);
+            --shadow-card: 0 8px 20px rgba(140, 166, 198, 0.08);
+            --shadow-float: 0 12px 32px rgba(140, 166, 198, 0.15);
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            letter-spacing: 0.2px;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { 0% { transform: scale(0.95); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid rgba(0,0,0,0.04);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding-left: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 13px 18px;
+            margin-bottom: 8px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .nav-item:hover { background: var(--white); box-shadow: var(--shadow-sm); color: var(--primary); transform: translateX(3px); }
+        .nav-item.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(140, 166, 198, 0.35); }
+
+        /* 计数器 */
+        .counter-box {
+            margin-top: auto; background: var(--white); padding: 16px;
+            border-radius: var(--radius); box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .counter-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; padding: 10px 14px; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s; position: relative; background: #F8FAFC;
+        }
+        .counter-row:hover { background: var(--primary-light); transform: scale(1.02); }
+        .undo-btn {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            width: 24px; height: 24px; background: #FFD1D1; color: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; opacity: 0; transition: 0.2s;
+        }
+        .counter-row:hover .undo-btn { opacity: 1; right: -8px; }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1; padding: 25px 50px; overflow-y: auto; scroll-behavior: smooth;
+        }
+
+        /* 顶部看板 */
+        .header-card {
+            background: var(--white); border-radius: 20px; padding: 20px 30px;
+            box-shadow: var(--shadow-card); display: flex; align-items: center;
+            gap: 30px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.8);
+            transition: 0.3s;
+        }
+        .header-card:hover { box-shadow: var(--shadow-float); transform: translateY(-2px); }
+
+        .cat-avatar-box {
+            position: relative; width: 85px; height: 85px; cursor: pointer; flex-shrink: 0;
+        }
+        .cat-avatar {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+            border: 4px solid white; box-shadow: 0 6px 16px rgba(140, 166, 198, 0.2);
+            transition: transform 0.4s; background: #FFF;
+        }
+        .cat-avatar:hover { transform: scale(1.1) rotate(10deg); }
+        
+        .cat-badge {
+            position: absolute; bottom: 0; right: 0; background: var(--white); 
+            font-size: 10px; padding: 3px 8px; border-radius: 12px; 
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08); font-weight: 800; color: var(--primary);
+            white-space: nowrap; pointer-events: none;
+        }
+
+        .header-info { flex: 1; user-select: none; }
+        .header-greeting { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        
+        .quote-wrapper { display: flex; align-items: center; gap: 10px; }
+        .header-text { 
+            font-size: 14px; color: var(--text-sub); line-height: 1.5;
+            background: #F7FAFC; padding: 8px 16px; border-radius: 24px;
+            display: inline-flex; align-items: center; gap: 10px;
+            transition: 0.2s; border: 1px solid transparent; cursor: pointer;
+        }
+        .header-text:hover { background: var(--primary-light); color: var(--primary); border-color: rgba(140, 166, 198, 0.2); }
+        
+        .add-quote-btn {
+            width: 32px; height: 32px; border-radius: 50%; background: white; border: 1px solid #eee;
+            color: var(--primary); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s; box-shadow: var(--shadow-sm); font-size: 14px;
+        }
+        .add-quote-btn:hover { background: var(--primary); color: white; transform: rotate(90deg); }
+
+        /* 任务卡片 (含拖拽) */
+        .task-card {
+            background: var(--white); border-radius: var(--radius); padding: 20px 25px;
+            margin-bottom: 18px; box-shadow: var(--shadow-sm); border: 1px solid transparent;
+            transition: box-shadow 0.2s, transform 0.2s; position: relative;
+            cursor: grab;
+        }
+        .task-card:active { cursor: grabbing; }
+        .task-card.dragging { opacity: 0.5; transform: scale(0.98); box-shadow: var(--shadow-float); border: 2px dashed var(--primary); }
+        
+        .task-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); }
+        .task-card.status-doing { border-left: 5px solid var(--accent); background: linear-gradient(to right, #FFFBF8, #fff); }
+        .task-card.status-done { opacity: 0.6; filter: grayscale(0.8); }
+
+        /* 档案馆 */
+        .archive-section {
+            background: var(--white); border-radius: 20px; padding: 30px;
+            box-shadow: var(--shadow-card); margin-top: 30px; animation: fadeIn 0.4s ease;
+        }
+        .tab-scroll-container { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+        .tab-btn {
+            padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+            color: var(--text-sub); background: #F7FAFC; transition: 0.2s; white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(140, 166, 198, 0.3); }
+        .archive-list-header, .archive-item {
+            display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; padding: 15px; 
+            font-size: 13px; align-items: center; border-bottom: 1px solid #fcfcfc;
+        }
+        .archive-list-header { font-weight: bold; color: #CBD5E0; border-bottom: 1px solid #eee; }
+        .archive-item:hover { background: #FAFAFA; transform: translateX(5px); transition: 0.2s; }
+
+        /* 标签 */
+        .tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+        .tag-blue { background: #E3F2FD; color: #1976D2; }
+        .tag-gray { background: #F1F5F9; color: #64748B; }
+        
+        .tag-date { 
+            display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; 
+            border-radius: 12px; font-size: 11px; font-weight: 500; 
+            background: #F0F4F8; color: #666; margin-left: 8px; cursor: pointer;
+        }
+        .tag-date.overdue { background: #FFF5F5; color: var(--danger); border: 1px solid #FFE0E0; }
+        .tag-date.today { background: #E6FFFA; color: #2C7A7B; border: 1px solid #B2F5EA; }
+        .btn-add-ddl {
+            background: transparent; border: none; color: #cbd5e0; cursor: pointer; 
+            font-size: 14px; margin-left: 8px; transition: 0.2s;
+        }
+        .btn-add-ddl:hover { color: var(--primary); }
+
+        /* 弹窗 & 聊天 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);
+            z-index: 200; display: none; justify-content: center; align-items: center;
+        }
+        .modal {
+            background: white; padding: 40px; border-radius: 24px; width: 480px;
+            box-shadow: var(--shadow-float); border: 1px solid white;
+            animation: pop 0.3s;
+        }
+        .chat-modal {
+            position: fixed; bottom: 30px; right: 30px; width: 350px; height: 500px;
+            background: white; border-radius: 24px; box-shadow: var(--shadow-float);
+            z-index: 100; display: none; flex-direction: column; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.8); animation: fadeIn 0.3s;
+        }
+        
+        .page-section { display: none; animation: fadeIn 0.4s ease; }
+        .page-section.active { display: block; }
+        
+        .sparkle { position: absolute; pointer-events: none; animation: floatUp 0.8s forwards; font-size: 20px; z-index: 99; }
+        @keyframes floatUp { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(1.5) translateY(-40px); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-paw" style="color:var(--accent); font-size:24px;"></i>
+            <span>&nbsp; 啦啦在上班</span>
+        </div>
+        
+        <div class="nav-item active" onclick="nav('board', this)">
+            <i class="fas fa-layer-group"></i> 任务看板
+        </div>
+        <div class="nav-item" onclick="nav('dashboard', this)">
+            <i class="fas fa-chart-simple"></i> 工作数据
+        </div>
+        <div class="nav-item" onclick="nav('report', this)">
+            <i class="fas fa-wand-magic-sparkles"></i> 智能汇报
+        </div>
+
+        <div class="counter-box">
+            <div style="font-size: 12px; color:var(--text-sub); margin-bottom:15px; font-weight:700; display:flex; justify-content:space-between;">
+                <span>⚡️ 极速 OA 计数</span>
+                <i class="fas fa-bolt" style="color:#FFD700"></i>
+            </div>
+            <div id="counter-list"></div>
+        </div>
+    </div>
+
+    <!-- 聊天窗口 -->
+    <div class="chat-modal" id="chatModal">
+        <div style="padding:18px; background:var(--primary); color:white; font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+            <span>🌸 啦啦的情绪树洞</span>
+            <span onclick="toggleChat()" style="cursor:pointer; opacity:0.8; font-size:18px;">✕</span>
+        </div>
+        <div id="chatBody" style="flex:1; padding:15px; overflow-y:auto; background:#F8FAFC; font-size:13px; display:flex; flex-direction:column; gap:12px;">
+            <div style="background:white; padding:12px 16px; border-radius:14px; align-self:flex-start; box-shadow:0 2px 4px rgba(0,0,0,0.02); max-width:85%; line-height:1.5;">
+                Hi 啦啦！✨<br>累了困了受委屈了？随时跟我说，我是你最忠实的听众！
+            </div>
+        </div>
+        <div style="padding:15px; background:white; border-top:1px solid #eee; display:flex; gap:10px;">
+            <input id="chatInput" type="text" style="flex:1; border:none; background:#F1F5F9; padding:12px 18px; border-radius:24px; font-size:13px;" placeholder="好困啊..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()" style="border:none; background:var(--accent); color:white; width:40px; height:40px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(234, 185, 150, 0.4);"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- 任务添加弹窗 -->
+    <div class="modal-overlay" id="addModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+            <h2 style="margin-top:0; color:var(--text-main); font-size:22px;">✨ 记一笔</h2>
+            
+            <div style="margin-bottom:20px;">
+                <label style="display:block; font-size:12px; color:#999; margin-bottom:8px;">任务内容</label>
+                <input id="m-title" type="text" style="width:100%; padding:14px; border:1px solid #eee; border-radius:14px; background:#FAFAFA; font-size:14px;" placeholder="例如：审核 XX 运营合同...">
+            </div>
+
+            <div style="display:flex; gap:15px; margin-bottom:20px;">
+                <div style="flex:1">
+                    <label style="display:block; font-size:12px; color:#999; margin-bottom:8px;">类型</label>
+                    <select id="m-type" style="width:100%; padding:14px; border:1px solid #eee; border-radius:14px; background:#FAFAFA; outline:none;" onchange="updateSubs()"></select>
+                </div>
+                <div style="flex:1">
+                    <label style="display:block; font-size:12px; color:#999; margin-bottom:8px;">细分</label>
+                    <select id="m-sub" style="width:100%; padding:14px; border:1px solid #eee; border-radius:14px; background:#FAFAFA; outline:none;"></select>
+                </div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="display:block; font-size:12px; color:#999; margin-bottom:8px;">截止日期 (DDL) - 可选</label>
+                <input id="m-ddl" type="date" style="width:100%; padding:14px; border:1px solid #eee; border-radius:14px; background:#FAFAFA; font-family:inherit;">
+            </div>
+
+            <div style="margin-bottom:30px;">
+                <label style="display:block; font-size:12px; color:#999; margin-bottom:8px;">初始进度/备注</label>
+                <textarea id="m-detail" rows="2" style="width:100%; padding:14px; border:1px solid #eee; border-radius:14px; background:#FAFAFA; resize:none;" placeholder="备忘..."></textarea>
+            </div>
+
+            <button onclick="confirmModal()" style="width:100%; padding:16px; background:var(--primary); color:white; border:none; border-radius:50px; font-weight:bold; font-size:16px; cursor:pointer; box-shadow: 0 8px 20px rgba(140, 166, 198, 0.3); transition:0.2s;">确认添加</button>
+        </div>
+    </div>
+
+    <!-- DDL 快速设置弹窗 -->
+    <div class="modal-overlay" id="dateModal" style="z-index: 210;" onclick="if(event.target===this) closeDateModal()">
+        <div class="modal" style="width:320px; text-align:center;">
+            <h3 style="margin-top:0; color:var(--text-main);">📅 设置截止日期</h3>
+            <input id="quick-date-input" type="date" style="width:100%; padding:12px; border:1px solid #eee; border-radius:12px; margin: 20px 0;">
+            <div style="display:flex; gap:10px;">
+                <button onclick="saveQuickDate()" style="flex:1; padding:10px; background:var(--primary); color:white; border:none; border-radius:12px; cursor:pointer;">保存</button>
+                <button onclick="clearQuickDate()" style="flex:1; padding:10px; background:#f5f5f5; color:#666; border:none; border-radius:12px; cursor:pointer;">清除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div class="main-content">
+        
+        <!-- 页面1: 看板 -->
+        <div id="p-board" class="page-section active">
+            
+            <div class="header-card">
+                <div class="cat-avatar-box" onclick="switchAvatar()" title="点击切换可爱猫猫">
+                    <!-- 默认第一张：可爱动图 -->
+                    <img id="main-avatar" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbDN4eDk5aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/13CoXDiaCcCzdPj/giphy.gif" class="cat-avatar" alt="Cartoon Cat">
+                    <div class="cat-badge">↻ 点我换猫</div>
+                </div>
+                
+                <div class="header-info">
+                    <div class="header-greeting">Hi, 啦啦</div>
+                    <div class="quote-wrapper">
+                        <div id="header-content" class="header-text" onclick="toggleHeaderMode()" title="点击切换：运势 / 语录 / 自定义"></div>
+                        <div class="add-quote-btn" onclick="addCustomQuote()" title="添加我喜欢的句子">+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="position:relative; margin-bottom:30px;">
+                <input type="text" style="width:100%; padding:18px 25px; border-radius:50px; border:none; background:white; box-shadow:var(--shadow-card); font-size:15px; transition:0.3s;" id="quick-input" placeholder="💡 准备做什么？输入回车快速记录...">
+                <button onclick="openModal()" style="position:absolute; right:8px; top:8px; background:var(--accent); color:white; border:none; padding:10px 24px; border-radius:40px; cursor:pointer; font-weight:bold; font-size:13px; box-shadow:0 4px 12px rgba(234, 185, 150, 0.4);">详细添加 +</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px; align-items:center; padding:0 5px;">
+                <span style="font-weight:800; color:var(--text-main); font-size:18px;">我的任务 (长按拖拽)</span>
+                <div style="font-size:13px; color:var(--text-sub); display:flex; gap:10px; background:white; padding:4px; border-radius:20px; box-shadow:var(--shadow-sm);">
+                    <span style="cursor:pointer; padding:5px 12px; border-radius:15px; font-weight:600;" id="filter-all" onclick="filterList('all')">全部</span>
+                    <span style="cursor:pointer; padding:5px 12px; border-radius:15px;" id="filter-doing" onclick="filterList('doing')">进行中</span>
+                    <span style="cursor:pointer; padding:5px 12px; border-radius:15px;" id="filter-todo" onclick="filterList('todo')">待办</span>
+                </div>
+            </div>
+            <div id="task-container"></div>
+        </div>
+
+        <!-- 页面2: 工作数据 -->
+        <div id="p-dashboard" class="page-section">
+            <h2 style="color:var(--text-main); margin-bottom:25px;">📊 工作全景数据</h2>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:25px; margin-bottom:35px;">
+                <div style="background:white; padding:30px; border-radius:24px; box-shadow:var(--shadow-card);">
+                    <h4 style="margin-top:0; color:#888; font-weight:600;">进度概览</h4>
+                    <div id="chart-status"></div>
+                </div>
+                <div style="background:white; padding:30px; border-radius:24px; box-shadow:var(--shadow-card);">
+                    <h4 style="margin-top:0; color:#888; font-weight:600;">内容分布</h4>
+                    <div id="chart-types"></div>
+                </div>
+            </div>
+            <div class="archive-section">
+                <div class="archive-header">
+                    <div class="archive-title"><i class="fas fa-box-archive" style="color:var(--primary)"></i> 任务档案馆</div>
+                </div>
+                <div class="tab-scroll-container" id="archive-tabs" style="display:flex; gap:10px; overflow-x:auto; padding-bottom:15px;"></div>
+                <div class="archive-list-header"><span>任务名称</span><span>类型</span><span>状态</span><span>日期</span></div>
+                <div id="archive-list" style="max-height:400px; overflow-y:auto; padding-right:5px;"></div>
+            </div>
+        </div>
+
+        <!-- 页面3: 汇报 -->
+        <div id="p-report" class="page-section">
+            <h2 style="color:var(--text-main);">📝 智能周报生成</h2>
+            <div style="margin-bottom:20px; display:flex; gap:12px;">
+                <button onclick="genReport('week')" style="padding:10px 22px; background:white; border:1px solid #eee; border-radius:12px; cursor:pointer; font-weight:600; box-shadow:var(--shadow-sm);">生成本周</button>
+                <button onclick="genReport('month')" style="padding:10px 22px; background:white; border:1px solid #eee; border-radius:12px; cursor:pointer; font-weight:600; box-shadow:var(--shadow-sm);">生成本月</button>
+            </div>
+            <textarea id="report-text" style="width:100%; height:500px; padding:30px; border:1px solid rgba(0,0,0,0.05); border-radius:20px; font-family:'Menlo', 'Consolas', monospace; line-height:1.8; font-size:14px; background:#FAFAFA;" placeholder="AI 将在此处生成结构化汇报草稿..."></textarea>
+        </div>
+
+    </div>
+
+<script>
+    // ================= 1. 配置与数据 =================
+    const DB_KEY = 'lala_work_v9_5_final';
+    
+    // 头像库：6款绝对纯净的卡通猫咪
+    const avatars = [
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbDN4eDk5aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aTJ4aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/13CoXDiaCcCzdPj/giphy.gif", // 动态可爱猫 (默认)
+        "https://cdn-icons-png.flaticon.com/512/616/616430.png", // 乖巧坐姿猫
+        "https://cdn-icons-png.flaticon.com/512/3468/3468377.png", // 招财猫风
+        "https://cdn-icons-png.flaticon.com/512/1864/1864514.png", // 灰色圆脸猫
+        "https://cdn-icons-png.flaticon.com/512/1998/1998592.png", // 睡觉猫
+        "https://cdn-icons-png.flaticon.com/512/616/616408.png"  // 经典黑猫
+    ];
+
+    const cats = {
+        'contract': { l: '📜 合同管理', s: ['OA流程审核','业务预审(重要)','合同用印','合同台账','范本维护','流程管理'] },
+        'consult': { l: '💬 业务咨询', s: ['业务问题咨询','发函咨询','其他'] },
+        'policy': { l: '⚖️ 制度管理', s: ['分包补充协议会审','运营交底建设','月度管理简报'] },
+        'fixed': { l: '📌 固定工作', s: ['合规洞察','法治之声','下项目检查','每周一课','部门汇报'] },
+        'adhoc': { l: '🚀 领导交办', s: ['临时交办事项','综合事务'] }
+    };
+    
+    const defaultQuotes = [
+        "生活不是等待暴风雨过去，而是学会在雨中跳舞。", "且将新火试新茶，诗酒趁年华。", 
+        "星光不问赶路人，时光不负有心人。", "我在寻找，风的去向。——《起风了》", 
+        "世上只有一种英雄主义，就是认清生活真相后依然热爱生活。", "不要温和地走进那个良夜。",
+        "真正的高贵是优于过去的自己。", "世界上所有的惊喜和好运，都是你累积的温柔和善良。",
+        "生活原本沉闷，但跑起来就有风。", "保持独立，保持清醒，保持善良。", "未知全貌，不予置评。"
+    ];
+
+    let data = {
+        tasks: [],
+        counters: { '分包协议':0, '补充协议':0, '非施工类':0, '运营收入':0, '运营支出':0, '合同用印':0 },
+        customQuotes: [],
+        currentAvatarIndex: 0 // 记忆头像
+    };
+
+    let headerMode = 'fortune';
+    let listFilter = 'all';
+    let draggedItemIndex = null; 
+    let currentEditingTaskId = null; 
+
+    // ================= 初始化 =================
+    window.onload = function() {
+        if(localStorage.getItem(DB_KEY)) {
+            const saved = JSON.parse(localStorage.getItem(DB_KEY));
+            data = {...data, ...saved}; 
+        }
+        // 恢复头像
+        document.getElementById('main-avatar').src = avatars[data.currentAvatarIndex || 0];
+        
+        renderCounters();
+        renderTasks();
+        updateHeader();
+        
+        document.getElementById('quick-input').addEventListener('keypress', (e)=>{
+            if(e.key==='Enter' && e.target.value.trim()){
+                addTask(e.target.value.trim());
+                e.target.value='';
+            }
+        });
+    };
+
+    function save() { localStorage.setItem(DB_KEY, JSON.stringify(data)); updateDashboard(); }
+
+    // ================= 2. 头像切换逻辑 =================
+    function switchAvatar() {
+        data.currentAvatarIndex = (data.currentAvatarIndex + 1) % avatars.length;
+        document.getElementById('main-avatar').src = avatars[data.currentAvatarIndex];
+        save();
+    }
+
+    // ================= 3. 拖拽 & DDL & 语录 =================
+    function dragStart(e, index) { draggedItemIndex = index; e.target.classList.add('dragging'); }
+    function dragOver(e) { e.preventDefault(); }
+    function drop(e, targetIndex) {
+        e.preventDefault();
+        const list = getFilteredList(); 
+        const realSourceIndex = data.tasks.indexOf(list[draggedItemIndex]);
+        const realTargetIndex = data.tasks.indexOf(list[targetIndex]);
+        if (realSourceIndex > -1 && realTargetIndex > -1 && realSourceIndex !== realTargetIndex) {
+            const item = data.tasks.splice(realSourceIndex, 1)[0];
+            data.tasks.splice(realTargetIndex, 0, item);
+            save(); renderTasks();
+        }
+        document.querySelectorAll('.task-card').forEach(el => el.classList.remove('dragging'));
+    }
+
+    function openDateModal(id) {
+        currentEditingTaskId = id;
+        document.getElementById('dateModal').style.display = 'flex';
+        const t = data.tasks.find(x => x.id === id);
+        document.getElementById('quick-date-input').value = t.ddl || '';
+    }
+    function closeDateModal() { document.getElementById('dateModal').style.display = 'none'; }
+    function saveQuickDate() {
+        const val = document.getElementById('quick-date-input').value;
+        const t = data.tasks.find(x => x.id === currentEditingTaskId);
+        if(t) { t.ddl = val; save(); renderTasks(); }
+        closeDateModal();
+    }
+    function clearQuickDate() {
+        const t = data.tasks.find(x => x.id === currentEditingTaskId);
+        if(t) { delete t.ddl; save(); renderTasks(); }
+        closeDateModal();
+    }
+
+    function addCustomQuote() {
+        const q = prompt("请输入你喜欢的句子（将永久保存）：");
+        if(q && q.trim()) {
+            data.customQuotes = data.customQuotes || [];
+            data.customQuotes.push(q.trim());
+            save();
+            alert("添加成功！");
+            headerMode = 'quote'; updateHeader();
+        }
+    }
+
+    // ================= 4. 基础逻辑 =================
+    function toggleHeaderMode() { headerMode = headerMode === 'fortune' ? 'quote' : 'fortune'; updateHeader(); }
+    function updateHeader() {
+        const div = document.getElementById('header-content');
+        if(headerMode === 'fortune') {
+            const colors = ['#A0C4FF', '#FFD6A5', '#CAFFBF', '#FDFFB6', '#BDB2FF'];
+            const stars = ['⭐⭐⭐⭐⭐', '⭐⭐⭐⭐✨', '⭐⭐⭐⭐'];
+            const tips = ['宜: 摸鱼', '宜: 奶茶', '忌: 内耗', '忌: 加班', '宜: 早睡'];
+            div.innerHTML = `<span>${stars[Math.floor(Math.random()*stars.length)]}</span><span style="color:#ddd">|</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${colors[Math.floor(Math.random()*colors.length)]};margin-right:4px;"></span>幸运色</span><span style="color:#ddd">|</span><span>${tips[Math.floor(Math.random()*tips.length)]}</span>`;
+        } else {
+            const allQuotes = [...(data.customQuotes || []), ...defaultQuotes];
+            const q = allQuotes[Math.floor(Math.random()*allQuotes.length)];
+            div.innerHTML = `<i class="fas fa-quote-left" style="font-size:10px; color:#ccc;"></i> &nbsp; ${q}`;
+        }
+    }
+
+    function getFilteredList() { return data.tasks.filter(t => listFilter==='all' || t.status===listFilter); }
+
+    function renderTasks() {
+        const con = document.getElementById('task-container'); con.innerHTML = '';
+        const list = getFilteredList();
+        
+        list.forEach((t, index) => {
+            const isDoing = t.status==='doing';
+            const showDetail = isDoing || (t.detail && t.detail.length>0);
+            
+            let ddlHtml = `<button class="btn-add-ddl" onclick="openDateModal(${t.id})" title="添加/修改截止日期"><i class="far fa-calendar-plus"></i></button>`;
+            if(t.ddl) {
+                const today = new Date().toISOString().split('T')[0];
+                let ddlClass = 'tag-date';
+                if(t.ddl < today && t.status !== 'done') ddlClass += ' overdue';
+                else if(t.ddl === today) ddlClass += ' today';
+                ddlHtml = `<span class="${ddlClass}" onclick="openDateModal(${t.id})"><i class="far fa-clock"></i> ${t.ddl.slice(5)}</span>`;
+            }
+
+            con.innerHTML += `
+                <div class="task-card status-${t.status}" draggable="true" ondragstart="dragStart(event, ${index})" ondragover="dragOver(event)" ondrop="drop(event, ${index})">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div style="flex:1;">
+                            <div style="font-size:15px; font-weight:600; margin-bottom:8px; color:#2D3748; ${t.status==='done'?'text-decoration:line-through;color:#aaa':''}">${t.title}</div>
+                            <div style="font-size:12px; color:#A0AEC0; display:flex; align-items:center;">
+                                ${t.sub ? `<span class="tag tag-gray" style="margin-right:6px;">${t.sub}</span>` : ''}
+                                <span class="tag tag-blue">${cats[t.type].l.split(' ')[1]}</span>
+                                <span style="margin-left:8px;">${t.date.slice(5)}</span>
+                                ${ddlHtml}
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            ${t.status!=='todo' ? `<button onclick="setStatus(${t.id},'todo')" style="padding:5px 10px; border:1px solid #eee; background:white; border-radius:8px; cursor:pointer; font-size:11px; color:#999;">待办</button>`:''}
+                            ${t.status!=='doing' ? `<button onclick="setStatus(${t.id},'doing')" style="padding:5px 10px; border:1px solid var(--accent); background:white; border-radius:8px; cursor:pointer; font-size:11px; color:var(--accent);">进行</button>`:''}
+                            ${t.status!=='done' ? `<button onclick="setStatus(${t.id},'done')" style="padding:5px 10px; border:1px solid var(--success); background:white; border-radius:8px; cursor:pointer; font-size:11px; color:var(--success);">完成</button>`:''}
+                            <button onclick="delTask(${t.id})" style="width:26px; height:26px; border:none; background:transparent; color:#ffb7b7; cursor:pointer; font-size:16px; margin-left:5px;">×</button>
+                        </div>
+                    </div>
+                    ${showDetail ? `
+                    <div style="margin-top:14px; background:#FFFCF9; border:1px dashed #EEDDCC; padding:10px; border-radius:10px;">
+                        <textarea rows="1" style="width:100%; border:none; background:transparent; resize:none; font-size:13px; color:#666;" placeholder="📝 进度备注..." oninput="saveDetail(${t.id}, this.value)">${t.detail}</textarea>
+                    </div>`:''}
+                </div>
+            `;
+        });
+    }
+
+    // 通用函数
+    function filterList(f) { listFilter = f; renderTasks(); document.querySelectorAll('[id^="filter-"]').forEach(el => { el.style.background = 'transparent'; el.style.color = '#999'; }); const active = document.getElementById('filter-'+f); active.style.background = f==='doing'?'var(--accent-soft)':'var(--primary-light)'; active.style.color = f==='doing'?'var(--accent)':'var(--primary)'; }
+    function renderCounters() { const div = document.getElementById('counter-list'); div.innerHTML = ''; for(let k in data.counters) { div.innerHTML += `<div class="counter-row" onclick="data.counters['${k}']++; save(); renderCounters();"><span style="font-size:13px;font-weight:500;color:#555;">${k}</span><span style="background:white;padding:2px 10px;border-radius:10px;font-weight:bold;color:var(--primary);font-size:13px;">${data.counters[k]}</span><div class="undo-btn" onclick="event.stopPropagation();if(data.counters['${k}']>0)data.counters['${k}']--;save();renderCounters();">↺</div></div>`; } }
+    function setStatus(id, s) { data.tasks.find(t=>t.id===id).status=s; save(); renderTasks(); }
+    function saveDetail(id, v) { data.tasks.find(t=>t.id===id).detail=v; save(); }
+    function delTask(id) { if(confirm('🗑️ 删除任务？')) { data.tasks=data.tasks.filter(t=>t.id!==id); save(); renderTasks(); } }
+    
+    function openModal() { document.getElementById('addModal').style.display='flex'; document.getElementById('m-type').innerHTML = Object.keys(cats).map(k=>`<option value="${k}">${cats[k].l}</option>`).join(''); updateSubs(); }
+    function updateSubs() { document.getElementById('m-sub').innerHTML = cats[document.getElementById('m-type').value].s.map(s=>`<option value="${s}">${s}</option>`).join(''); }
+    function closeModal() { document.getElementById('addModal').style.display='none'; }
+    function confirmModal() { const t = document.getElementById('m-title').value; const ddl = document.getElementById('m-ddl').value; if(t) { addTask(t, document.getElementById('m-type').value, document.getElementById('m-sub').value, document.getElementById('m-detail').value, ddl); closeModal(); document.getElementById('m-title').value=''; document.getElementById('m-detail').value=''; document.getElementById('m-ddl').value=''; } }
+    function addTask(title, type='adhoc', sub='', detail='', ddl='') { data.tasks.unshift({id:Date.now(), title, type, sub, detail, ddl, status:'todo', date:new Date().toLocaleDateString()}); save(); renderTasks(); }
+
+    function updateDashboard() {
+        const s = {todo:0, doing:0, done:0}; data.tasks.forEach(t=>s[t.status]++);
+        document.getElementById('chart-status').innerHTML = `<div style="font-size:13px;margin-bottom:10px;">进行中: ${s.doing} / 完成: ${s.done}</div><div style="background:#eee;height:8px;border-radius:4px;overflow:hidden;"><div style="width:${(s.doing/(data.tasks.length||1))*100}%;background:var(--accent);height:100%"></div></div>`;
+        const ts={}; data.tasks.forEach(t=>{let l=cats[t.type].l.split(' ')[1]; ts[l]=(ts[l]||0)+1;});
+        let h=''; for(let k in ts) h+=`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span>${k}</span><span>${ts[k]}</span></div>`;
+        document.getElementById('chart-types').innerHTML = h;
+        renderArchive('all');
+    }
+    function renderArchive(f) {
+        document.getElementById('archive-tabs').innerHTML = `<div class="tab-btn ${f==='all'?'active':''}" onclick="renderArchive('all')">全部</div>` + Object.keys(cats).map(k=>`<div class="tab-btn ${f===k?'active':''}" onclick="renderArchive('${k}')">${cats[k].l.split(' ')[1]}</div>`).join('');
+        document.getElementById('archive-list').innerHTML = data.tasks.filter(t=>f==='all'||t.type===f).map(t=>`<div class="archive-item"><div>${t.title}</div><div>${t.sub||'-'}</div><div>${t.status}</div><div>${t.date.slice(5)}</div></div>`).join('');
+    }
+    function toggleChat(){ const c=document.getElementById('chatModal'); c.style.display=c.style.display==='flex'?'none':'flex'; }
+    function sendChat(){ 
+        const i=document.getElementById('chatInput'); const v=i.value.trim(); if(!v)return;
+        document.getElementById('chatBody').innerHTML+=`<div style="background:var(--accent);color:white;padding:10px 14px;border-radius:12px;align-self:flex-end;max-width:85%;margin-bottom:10px;">${v}</div>`;
+        i.value='';
+        setTimeout(()=>{
+            let r="喵？听不懂，但支持你！";
+            if(v.match(/累|烦|难|苦/)) r="抱抱！去茶水间摸鱼十分钟，老板不会发现的！";
+            if(v.match(/饿|吃/)) r="点外卖！点外卖！吃饱了才有力气干活！";
+            document.getElementById('chatBody').innerHTML+=`<div style="background:white;padding:12px;border-radius:12px;margin-top:5px;box-shadow:0 2px 4px rgba(0,0,0,0.02);max-width:85%;">${r}</div>`;
+        },800);
+    }
+    function nav(p,el){ document.querySelectorAll('.page-section').forEach(e=>e.classList.remove('active')); document.getElementById('p-'+p).classList.add('active'); document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active')); el.classList.add('active'); if(p==='dashboard') updateDashboard(); }
+    function genReport(r){ 
+        let t=`【工作汇报】\n${new Date().toLocaleDateString()}\n\n一、推进中\n`; data.tasks.filter(x=>x.status==='doing').forEach(x=>t+=`- ${x.title} ${x.detail?'['+x.detail+']':''}\n`);
+        t+=`\n二、已完成\n`; data.tasks.filter(x=>x.status==='done').forEach(x=>t+=`- ${x.title}\n`);
+        document.getElementById('report-text').value=t; 
+    }
+</script>
+</body>
+</html>
